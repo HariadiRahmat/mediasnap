@@ -1,0 +1,47 @@
+# Koyeb deployment config.
+# When this file exists in the repo and the repo is connected to Koyeb,
+# Koyeb auto-deploys on every `git push`.
+# Docs: https://www.koyeb.com/docs/build-and-deploy/deploy-with-git
+
+app: mediasnap
+
+services:
+  - name: backend
+    # Build from the Dockerfile (installs yt-dlp + FFmpeg).
+    git:
+      branch: main
+      # The backend lives in a subfolder of the repo (monorepo layout).
+      workdir: backend
+      builder: docker
+      dockerfile: Dockerfile
+
+    instance_types:
+      - type: free
+
+    regions:
+      - fra   # Frankfurt; change to a region near you if you prefer
+
+    ports:
+      - port: 3001
+        protocol: http
+
+    # Koyeb health-checks this path; the server exposes /health.
+    health_checks:
+      - port: 3001
+        protocol: http
+        path: /health
+
+    routes:
+      - path: /
+        port: 3001
+
+    env:
+      - key: NODE_ENV
+        value: production
+      # Set these in the Koyeb dashboard after the first deploy (see
+      # DEPLOYMENT_KOYEB.md). They are intentionally left blank here so they
+      # don't get committed.
+      - key: FRONTEND_URL
+        value: ""
+      - key: BACKEND_URL
+        value: ""

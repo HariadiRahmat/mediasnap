@@ -1,0 +1,9 @@
+node_modules/
+downloads/*.mp3
+downloads/*.mp4
+downloads/*.m4a
+downloads/*.jpg
+downloads/*.webm
+.env
+.DS_Store
+*.log
